@@ -1,0 +1,90 @@
+/* Emberfall Vale — HUD and screens. Warm parchment-and-ember theme over the canvas world. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #171310; overflow: hidden; }
+body { font-family: Georgia, "Times New Roman", serif; color: #f3e7cf; }
+#stage { position: relative; width: 100vw; height: 100vh; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+#vignette { position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 62%, rgba(20, 12, 6, 0.42) 100%); }
+
+#topbar { position: absolute; top: 0; left: 0; right: 0; height: 54px; display: flex;
+  align-items: center; justify-content: space-between; padding: 0 18px; pointer-events: none;
+  background: linear-gradient(rgba(24, 16, 10, 0.78), rgba(24, 16, 10, 0)); }
+#brand { font-size: 19px; letter-spacing: 3px; font-weight: bold; color: #ffd98a;
+  text-shadow: 0 2px 8px rgba(0,0,0,.8); }
+#brand-mark { color: #ff9a3c; }
+#region-banner { text-align: center; }
+#region-name { display: block; font-size: 21px; letter-spacing: 1px; color: #fff3d6;
+  text-shadow: 0 2px 8px rgba(0,0,0,.85); }
+#region-sub { display: block; font-size: 12px; font-style: italic; color: #e8cf9f;
+  text-shadow: 0 1px 5px rgba(0,0,0,.9); }
+#clock-box { display: flex; gap: 14px; font-size: 15px; color: #ffe9bb;
+  text-shadow: 0 1px 5px rgba(0,0,0,.9); }
+
+#quest-panel { position: absolute; top: 66px; left: 16px; width: 272px; padding: 13px 15px 11px;
+  background: rgba(34, 24, 15, 0.86); border: 1px solid rgba(255, 190, 100, 0.45);
+  border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.5); backdrop-filter: blur(3px); }
+#quest-panel h2 { font-size: 13px; letter-spacing: 2.5px; color: #ffb35c; margin-bottom: 7px; }
+#quest-title { font-size: 19px; color: #fff0cd; margin-bottom: 4px; }
+#quest-text { font-size: 14px; line-height: 1.45; color: #ecdcba; min-height: 40px; }
+#quest-meta { display: flex; justify-content: space-between; font-size: 13px;
+  color: #ffd98a; margin: 7px 0 6px; }
+#quest-bar { height: 7px; border-radius: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
+#quest-fill { height: 100%; width: 0%; border-radius: 4px;
+  background: linear-gradient(90deg, #ff8a2a, #ffd98a); transition: width .5s; }
+#quest-list { list-style: none; margin-top: 9px; font-size: 12.5px; color: #cdbb96; }
+#quest-list li { padding: 2.5px 0; border-top: 1px dashed rgba(255,200,130,.18); }
+#quest-list li.done { color: #9fd08a; }
+#quest-list li.active { color: #ffe9bb; }
+
+#minimap-box { position: absolute; right: 16px; bottom: 52px; padding: 7px 7px 4px;
+  background: rgba(34, 24, 15, 0.86); border: 1px solid rgba(255, 190, 100, 0.45);
+  border-radius: 12px; box-shadow: 0 8px 26px rgba(0,0,0,.5); }
+#minimap { display: block; border-radius: 7px; }
+#minimap-label { text-align: center; font-size: 10.5px; letter-spacing: 2px;
+  color: #e8cf9f; padding: 4px 0 2px; }
+
+#toast { position: absolute; left: 50%; bottom: 118px; transform: translateX(-50%) translateY(14px);
+  max-width: 640px; padding: 11px 22px; text-align: center; font-size: 17px; color: #fff3d6;
+  background: rgba(34, 24, 15, 0.9); border: 1px solid rgba(255, 190, 100, 0.55);
+  border-radius: 999px; opacity: 0; pointer-events: none; }
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+#prompt { position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%);
+  padding: 6px 16px; font-size: 14.5px; color: #ffe9bb; background: rgba(24,16,10,.82);
+  border-radius: 999px; opacity: 0; pointer-events: none; }
+#prompt.show { opacity: 1; }
+#prompt b { color: #ffb35c; }
+
+#controls { position: absolute; left: 0; right: 0; bottom: 0; height: 38px; display: flex;
+  align-items: center; justify-content: center; gap: 22px; font-size: 13px; color: #d9c69c;
+  background: linear-gradient(rgba(24,16,10,0), rgba(24,16,10,.8)); pointer-events: none; }
+#controls b { color: #ffd98a; }
+
+#title-screen, #map-screen, #help-screen { position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center; }
+#title-screen { background: linear-gradient(rgba(18,11,6,.18), rgba(18,11,6,.55)); }
+#title-card { text-align: center; max-width: 620px; padding: 34px 44px;
+  background: rgba(30, 20, 12, 0.82); border: 1px solid rgba(255,190,100,.5);
+  border-radius: 20px; box-shadow: 0 18px 60px rgba(0,0,0,.65); backdrop-filter: blur(4px); }
+#title-kicker { letter-spacing: 4px; font-size: 12px; color: #ffb35c; }
+#title-card h1 { font-size: 72px; line-height: 1.02; color: #fff0cd; margin: 10px 0 14px;
+  text-shadow: 0 4px 24px rgba(255,140,40,.35); }
+#title-card p { font-size: 16.5px; line-height: 1.55; color: #ecdcba; }
+#start-btn, #help-close { margin-top: 22px; padding: 13px 34px; font: inherit; font-size: 18px;
+  color: #2a1a08; background: linear-gradient(180deg, #ffd98a, #ff9a3c); border: none;
+  border-radius: 999px; cursor: pointer; box-shadow: 0 6px 22px rgba(255,140,40,.45); }
+#start-btn:hover, #help-close:hover { filter: brightness(1.08); }
+#title-keys { margin-top: 16px; font-size: 13px; color: #cdbb96; }
+
+#map-screen, #help-screen { background: rgba(14, 9, 5, 0.62); }
+#map-card, #help-card { padding: 20px 26px; background: rgba(36, 26, 16, 0.96);
+  border: 1px solid rgba(255,190,100,.55); border-radius: 18px;
+  box-shadow: 0 18px 60px rgba(0,0,0,.7); }
+#map-card h2, #help-card h2 { font-size: 24px; color: #fff0cd; margin-bottom: 12px; letter-spacing: 1px; }
+#fullmap { display: block; border-radius: 10px; cursor: pointer; }
+#map-legend { margin-top: 10px; font-size: 13px; color: #d9c69c; text-align: center; }
+#help-card { max-width: 560px; }
+#help-card ul { list-style: none; font-size: 15.5px; line-height: 1.6; color: #ecdcba; }
+#help-card li { margin-bottom: 9px; }
+#help-card b { color: #ffd98a; }
+[hidden] { display: none !important; }

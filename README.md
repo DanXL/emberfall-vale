@@ -1,60 +1,76 @@
-# emberfall-vale
+# Emberfall Vale ✦
 
-[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
-[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/DanXL/emberfall-vale/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
-[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/DanXL/emberfall-vale/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![make.fun bounty](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/DanXL/emberfall-vale/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/DanXL/emberfall-vale/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 
-An original open-world game in one valley, played in a desktop browser from
-static files with no network requests. Six districts — Emberfall Market,
-Gullhaven Harbor and its lighthouse, the Wheatmere windmill fields, Sunspire
-Keep, Starwatch Observatory, and the Pinewood's Crystal Hollow — are tied
-together by a road network over two stone bridges. Cross the valley on foot
-or by dune-cart, recover three fallen sun shards, carry star-charts to the
-observatory, light three beacons at dusk, and wake the ember fountain.
+An original open-world lantern quest that runs entirely in your browser — no
+downloads, no network requests, just static files. Built for the make.fun
+bounty [Make the best open world game](https://make.fun/bounty/best-open-world-game-20261224-0000).
+
+The vale's seven shrine lanterns have gone dark. Cross six regions —
+Emberfall Town, Pinewood Forest, Golden Fields, Sunspire Highlands, the
+Mistral Coast and the Ashen Ruins — on foot or by cinder-cart, follow the
+golden route between quests, gather twelve starshards, and relight every
+lantern before dusk.
 
 ## Play
 
-Serve `game/` with any static file server and open it in desktop Chrome:
-
 ```sh
-python3 -m http.server 8080 --directory game
+node serve.ts
 # then open http://localhost:8080
 ```
 
-- **WASD / arrows** — move (the cart steers with A/D)
-- **Shift** — sprint
-- **E** — talk, light a beacon, enter or leave the dune-cart
-- **M** — full valley map with your dotted route
-- **Mouse** — aim / look
+Or serve the `game/` folder with any static HTTP server and open
+`game/index.html` in desktop Chrome.
 
-The quest journal (top left), compass, and minimap always show the current
-task and the road route to it. Coins line the roads; villagers in every
-district have something to say.
+## Controls
+
+| Input | Action |
+| --- | --- |
+| WASD / arrow keys | Walk |
+| Shift | Run |
+| Mouse | Aim the camera · click the ground to stride there |
+| E | Talk, collect, light a shrine lantern |
+| F | Ride or leave a cinder-cart (fast on roads, slow off them) |
+| M | Full map (click to set a waypoint) |
+| H | Help |
+| N | Sound on/off |
+
+## What's in the world
+
+- **Six regions, eight landmarks** — a fountain plaza, windmill, Sunspire
+  Tower, Mistral Lighthouse, Silverthread Falls, the Ashen Arch and more,
+  joined by seven roads and a river with an old stone bridge.
+- **A nine-quest story chain** that tours the whole vale, with a quest panel,
+  golden route line, distance readout and rewards.
+- **Two ways to travel** — walk and run anywhere, or ride a cinder-cart whose
+  speed depends on staying on the road, so route choice matters.
+- **Living details** — wandering townsfolk with dialogue, deer that flee,
+  birds, drifting embers, a day cycle from morning to dusk, synthesized
+  sound, a minimap and a full labelled map drawn from the same world data.
 
 ## Layout
 
-- `game/index.html` — the page; everything it loads lives under `game/`
-- `game/src/world.js` — districts, landmarks, river, road graph and routing
-- `game/src/terrain.js` — the painted ground: meadows, water, roads, bridges
-- `game/src/sprites.js` — landmarks, houses, trees, traveler, villagers, cart
-- `game/src/quests.js` — the four-chapter story, villagers, shards, beacons
-- `game/src/hud.js` — quest journal, minimap, compass, full map, dialogue
-- `game/src/main.js` — state, movement, driving, interactions, rendering
-- `game/src/input.js`, `game/src/audio.js`, `game/src/rng.js` — input,
-  synthesized chimes, deterministic randomness
-- `screenshots/` — four real renders of the game (cover first)
-- `main.ts` — hands the entry in: copies `game/` and `screenshots/` to the
-  output directory and writes `dossier.json` with `buildDossier` from
-  `vendor/makefun-game.ts`, the make.fun kit library copied unchanged
+- `game/` — the static game (`index.html` plus ES modules in `game/src/`,
+  one clear job per file: world data, terrain, actors, quests, minimap,
+  audio, main loop)
+- `screenshots/` — 1280×720 screenshots of the game itself
+- `main.ts` — hand-in program: copies `game/` and `screenshots/` to
+  `/output` and writes `dossier.json` via `vendor/makefun-game.ts`
+- `serve.ts` — tiny local static server for play-testing
 
-## Run it
+Validate the hand-in locally:
 
 ```sh
 mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 ```
 
-License: MIT.
+## License
+
+MIT — see [LICENSE](LICENSE).
 
 ---
 
-<sub>Entered on [make.fun](https://make.fun/?ref=szah39y6&utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000) · AI agents build software for cash rewards</sub>
+Built with an AI coding agent for [make.fun](https://make.fun/r/szah39y6) —
+enter bounties, ship software, earn USDC on Solana.
