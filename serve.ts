@@ -1,65 +1,33 @@
-// Emberfall Vale — a tiny static server for local play (Node 22, standard library only).
-// `node serve.ts` serves game/ on localhost; `--port 9000` picks another port.
-import { createReadStream, statSync } from "node:fs";
+// serve.ts — tiny static server for play-testing: node serve.ts
+// then open http://localhost:8080 (game/ is the document root).
+
 import { createServer } from "node:http";
-import { extname, join, normalize, resolve, sep } from "node:path";
+import { readFile } from "node:fs/promises";
+import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(fileURLToPath(new URL("./game", import.meta.url)));
-const args = process.argv.slice(2);
-const portIndex = args.indexOf("--port");
-const requested = portIndex === -1 ? 8080 : Number(args[portIndex + 1]);
-const port = Number.isInteger(requested) && requested > 0 && requested < 65536 ? requested : 8080;
-
-const MIME: Record<string, string> = {
+const root = join(fileURLToPath(new URL(".", import.meta.url)), "game");
+const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".png": "image/png",
+  ".json": "application/json",
   ".jpg": "image/jpeg",
-  ".jpeg": "image/jpeg",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-  ".woff2": "font/woff2",
-  ".wasm": "application/wasm",
-  ".wav": "audio/wav",
-  ".mp3": "audio/mpeg",
-  ".ogg": "audio/ogg",
-  ".txt": "text/plain; charset=utf-8",
+  ".png": "image/png",
 };
 
-createServer((request, response) => {
-  const url = new URL(request.url ?? "/", "http://localhost");
-  let pathname: string;
+createServer(async (req, res) => {
+  const urlPath = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+  const rel = normalize(urlPath === "/" ? "index.html" : urlPath.slice(1));
+  if (rel.startsWith("..")) {
+    res.writeHead(403).end("forbidden");
+    return;
+  }
   try {
-    pathname = decodeURIComponent(url.pathname);
+    const body = await readFile(join(root, rel));
+    res.writeHead(200, { "content-type": types[extname(rel)] ?? "application/octet-stream" });
+    res.end(body);
   } catch {
-    response.writeHead(400).end("bad request");
-    return;
+    res.writeHead(404).end("not found");
   }
-  if (pathname.endsWith("/")) pathname += "index.html";
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end("forbidden");
-    return;
-  }
-  let size: number;
-  try {
-    const stats = statSync(file);
-    if (!stats.isFile()) throw new Error("not a file");
-    size = stats.size;
-  } catch {
-    response.writeHead(404).end("not found");
-    return;
-  }
-  response.writeHead(200, {
-    "content-type": MIME[extname(file).toLowerCase()] ?? "application/octet-stream",
-    "content-length": size,
-    "cache-control": "no-store",
-  });
-  createReadStream(file).pipe(response);
-}).listen(port, "127.0.0.1", () => {
-  console.log(`Emberfall Vale is playable at http://localhost:${port}`);
-});
+}).listen(8080, () => console.log("Emberfall Vale at http://localhost:8080"));

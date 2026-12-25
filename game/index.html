@@ -3,75 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Emberfall Vale — an open-world lantern quest</title>
+<title>Emberfall Vale — 6 districts, 9 quests, cart &amp; boat, 24 shards, 4 upgrades, day/night</title>
 <link rel="stylesheet" href="src/style.css">
 </head>
 <body>
-<div id="stage">
-  <canvas id="world" width="1280" height="720"></canvas>
-  <div id="vignette"></div>
-
-  <header id="topbar">
-    <div id="brand"><span id="brand-mark">✦</span> EMBERFALL VALE</div>
-    <div id="region-banner"><span id="region-name">Emberfall Town</span><span id="region-sub">where every road begins</span></div>
-    <div id="clock-box"><span id="clock">☀ Morning</span><span id="coins">◉ 0</span><span id="level">Lv 1</span></div>
-  </header>
-
-  <aside id="quest-panel">
-    <h2>✦ Lantern Quests</h2>
-    <div id="quest-title">The First Lantern</div>
-    <p id="quest-text">Meet Warden Sella by the town fountain.</p>
-    <div id="quest-meta"><span id="quest-dist">◆ 42 m</span><span id="quest-reward">Reward ◉ 20</span></div>
-    <div id="quest-bar"><div id="quest-fill"></div></div>
-    <ul id="quest-list"></ul>
-  </aside>
-
-  <div id="minimap-box">
-    <canvas id="minimap" width="212" height="159"></canvas>
-    <div id="minimap-label">VALE MAP · press M</div>
-  </div>
-
-  <div id="toast"></div>
-  <div id="prompt"></div>
-
-  <footer id="controls">
-    <span><b>WASD</b> walk</span><span><b>Shift</b> run</span><span><b>Mouse</b> aim · click to stride</span>
-    <span><b>E</b> talk / collect</span><span><b>F</b> ride cart</span><span><b>M</b> full map</span><span><b>H</b> help</span>
-  </footer>
-
-  <section id="title-screen">
-    <div id="title-card">
-      <div id="title-kicker">AN OPEN-WORLD LANTERN QUEST</div>
-      <h1>Emberfall<br>Vale</h1>
-      <p>Cross pinewood, golden fields and the mistral coast on foot or by
-         cinder-cart. Relight the vale's seven shrine lanterns before dusk.</p>
-      <button id="start-btn">Begin the journey →</button>
-      <div id="title-keys">WASD walk · Shift run · E interact · F ride · M map · mouse to aim</div>
-    </div>
-  </section>
-
-  <section id="map-screen" hidden>
-    <div id="map-card">
-      <h2>✦ Map of Emberfall Vale</h2>
-      <canvas id="fullmap" width="920" height="560"></canvas>
-      <p id="map-legend">◆ quest &nbsp; ✦ shrine lantern &nbsp; ▲ landmark &nbsp; ▣ cinder-cart &nbsp; ● you &nbsp; — roads &nbsp;·&nbsp; click a place to set a waypoint · M / Esc to close</p>
-    </div>
-  </section>
-
-  <section id="help-screen" hidden>
-    <div id="help-card">
-      <h2>How to play</h2>
-      <ul>
-        <li><b>Walk</b> with WASD or arrow keys; hold <b>Shift</b> to run. Click the ground to stride toward a point.</li>
-        <li><b>E</b> talks to people, collects starshards and lights shrine lanterns.</li>
-        <li><b>F</b> mounts or leaves a cinder-cart. Carts are fast on roads, slow off them — routes matter.</li>
-        <li>Follow the <b>◆ quest marker</b> and the golden route line on the minimap. Press <b>M</b> for the full map.</li>
-        <li>Discover all six regions, gather 12 starshards and light 7 lanterns to finish the vale's story.</li>
-      </ul>
-      <button id="help-close">Back to the vale</button>
-    </div>
-  </section>
-</div>
+<main id="stage">
+  <canvas id="game-canvas" width="1280" height="720"></canvas>
+  <p id="fallback">Emberfall Vale needs JavaScript and a keyboard: WASD walk, E talk, F ride the cart or sail the boat, M map.</p>
+</main>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

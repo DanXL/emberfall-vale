@@ -1,58 +1,57 @@
-// Emberfall Vale — the lantern quest chain. Each quest points at a place in the world,
-// so following the story is also a tour of every region, road and landmark in the vale.
+// quests.js — the nine-quest story chain that tours all six districts.
+// Each quest points at a real place, person or lantern in world-data.js;
+// finishing one pays glow shards and experience and unlocks the next.
 
-export const QUESTS = [
-  { id: "meet-sella", title: "The First Lantern", reward: 20, target: { x: 1560, y: 2580, label: "Warden Sella" },
-    text: "Meet Warden Sella by the town fountain and hear what befell the vale.",
-    doneText: "Sella presses a warm ember into your lantern. \"Seven shrines, traveller.\"" },
-  { id: "light-town", title: "A Light for Home", reward: 30, target: { x: 1660, y: 2780, label: "Town Shrine" },
-    text: "Light the Town Shrine lantern south-east of the fountain. Press E beside it.",
-    doneText: "The Town Shrine blooms with light. Emberfall Town glows again." },
-  { id: "ride-cart", title: "Wheels of Ember", reward: 40, target: { x: 1710, y: 2560, label: "Cinder-cart" },
-    text: "Smith Petra's cinder-cart waits by the plaza. Press F to ride — roads are fast, fields are slow.",
-    doneText: "The cinder stove purrs. The whole vale just got smaller." },
-  { id: "light-pine", title: "Whispers in the Pinewood", reward: 60, target: { x: 760, y: 1420, label: "Pinewood Shrine" },
-    text: "Follow the north-west road through Pinewood Forest and light its shrine.",
-    doneText: "Pine shadows retreat from the shrine's warm circle." },
-  { id: "light-falls", title: "Silverthread Falls", reward: 60, target: { x: 1180, y: 950, label: "Falls Shrine" },
-    text: "Ride on to Silverthread Falls and light the shrine above the spray.",
-    doneText: "Mist and emberlight braid together over the falls." },
-  { id: "light-spire", title: "The Sunspire Climb", reward: 80, target: { x: 2130, y: 720, label: "Sunspire Shrine" },
-    text: "Cross the highlands to Sunspire Tower and light the shrine in its shadow.",
-    doneText: "From the highlands, two lanterns now answer yours." },
-  { id: "light-field", title: "Harvest Gold", reward: 80, target: { x: 2980, y: 2280, label: "Harvest Shrine" },
-    text: "Take the spine road south, cross the Old Stone Bridge, and light the Harvest Shrine.",
-    doneText: "Golden Fields shimmer under a second, kinder sun." },
-  { id: "light-coast", title: "Salt and Ember", reward: 100, target: { x: 4150, y: 1450, label: "Mistral Shrine" },
-    text: "Follow the coast road to the Mistral Lighthouse and light the shore shrine.",
-    doneText: "Keeper Yuna salutes from the lighthouse door." },
-  { id: "light-ash", title: "Ashes Remember", reward: 120, target: { x: 3300, y: 3120, label: "Ashen Shrine" },
-    text: "One lantern remains, among the Ashen Ruins in the south. Light it, and the vale is whole.",
-    doneText: "Seven lanterns burn. Emberfall Vale is safe until spring — and you lit the way." },
+export const QUEST_CHAIN = [
+  { id: "q1", title: "Speak with Mayor Brindle", kind: "talk", target: "Mayor Brindle", x: 640, y: 1760, reward: 2, xp: 40 },
+  { id: "q2", title: "Light the Town Lantern", kind: "lantern", target: "l-town", x: 660, y: 1600, reward: 2, xp: 60 },
+  { id: "q3", title: "Gather 4 glow shards", kind: "shards", target: 4, x: 560, y: 1300, reward: 3, xp: 60 },
+  { id: "q4", title: "Ride the cart to Goldwind Mill", kind: "reach", target: "windmill", x: 1560, y: 1580, reward: 3, xp: 80 },
+  { id: "q5", title: "Light the Fields Lantern", kind: "lantern", target: "l-fields", x: 1380, y: 1900, reward: 3, xp: 80 },
+  { id: "q6", title: "Sail the river to Mistral Coast", kind: "reach", target: "lighthouse", x: 2820, y: 1560, reward: 4, xp: 100 },
+  { id: "q7", title: "Light the Coast Lantern", kind: "lantern", target: "l-coast", x: 2380, y: 1780, reward: 4, xp: 100 },
+  { id: "q8", title: "Climb to Sunspire Tower", kind: "reach", target: "tower", x: 2640, y: 520, reward: 5, xp: 120 },
+  { id: "q9", title: "Relight the Shrine Lantern", kind: "lantern", target: "l-shrine", x: 560, y: 1210, reward: 6, xp: 160 },
 ];
 
-export function createQuestState() {
-  return { index: 0, completed: [], coins: 0, xp: 0 };
+export function currentQuest(state) {
+  return QUEST_CHAIN[state.questIndex] || null;
 }
 
-export function activeQuest(state) {
-  return state.index < QUESTS.length ? QUESTS[state.index] : null;
+export function questProgressText(state) {
+  const quest = currentQuest(state);
+  if (!quest) return "All 9 quests complete — the vale glows again!";
+  if (quest.kind === "shards") {
+    return `${quest.title}  (${Math.min(state.shards, quest.target)}/${quest.target})`;
+  }
+  return quest.title;
 }
 
-export function completeActiveQuest(state) {
-  const quest = activeQuest(state);
+// Returns a banner string when the active quest completes, else null.
+export function checkQuestCompletion(state, event) {
+  const quest = currentQuest(state);
   if (!quest) return null;
-  state.completed.push(quest.id);
-  state.coins += quest.reward;
-  state.xp += 40 + state.index * 15;
-  state.index += 1;
-  return quest;
+  const done =
+    (quest.kind === "talk" && event.type === "talk" && event.name === quest.target) ||
+    (quest.kind === "lantern" && event.type === "lantern" && event.id === quest.target) ||
+    (quest.kind === "shards" && state.shards >= quest.target) ||
+    (quest.kind === "reach" && event.type === "reach" && event.id === quest.target);
+  if (!done) return null;
+  state.questIndex += 1;
+  state.shards += quest.reward;
+  gainExperience(state, quest.xp);
+  const next = currentQuest(state);
+  return next
+    ? `Quest complete! +${quest.reward} shards · Next: ${next.title}`
+    : `Final quest complete! +${quest.reward} shards · The vale glows again!`;
 }
 
-export function levelFor(xp) {
-  return 1 + Math.floor(Math.sqrt(xp / 90));
-}
-
-export function questProgress(state) {
-  return QUESTS.length === 0 ? 1 : state.completed.length / QUESTS.length;
+export function gainExperience(state, xp) {
+  state.xp += xp;
+  while (state.xp >= state.level * 120) {
+    state.xp -= state.level * 120;
+    state.level += 1;
+    state.banner = `Level ${state.level}! The ember in your chest burns brighter.`;
+    state.bannerUntil = performance.now() + 4200;
+  }
 }
